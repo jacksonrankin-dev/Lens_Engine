@@ -7,6 +7,7 @@
 #include "lambertian.hpp"
 #include "mirror.hpp"
 #include "mat_list.hpp"
+#include "obj.hpp"
 #include "optic.hpp"
 #include "plane.hpp"
 #include "scene.hpp"
@@ -23,12 +24,12 @@ int main() {
     double width = 36.0e-3;
     double height = 24.0e-3;
 
-    int res_width = 1200;
+    int res_width = 300;
 
     RearStandard rear_standard(width, height, res_width);
 
     // ********************************************** Camera Construction **********************************************
-    Vec3 pos(0.0, -5.0, 1.5);
+    Vec3 pos(-100.0, -100.0, 30.0);
     Vec3 target(0.0, 0.0, 0.5);
     Vec3 up(0.0, 0.0, 1.0);
 
@@ -46,20 +47,40 @@ int main() {
     // ********************************************** Scene Construction ***********************************************
     std::vector<std::shared_ptr<Object>> objects;
 
-    auto      p1 = std::make_shared<Plane>(Vec3(), Vec3(0.0, 0.0,  1.0), Neutral3_5, std::make_shared<Lambertian>(1.0));
-    auto      s1 = std::make_shared<Sphere>(Vec3(0.0, 0.0, 0.5),   0.5,  Green,      std::make_shared<Mirror>(1.0, 0.0));
-    auto      s2 = std::make_shared<Sphere>(Vec3(0.0, 0.0, 1.25),  1.25, White,      N_SF11);
-    auto      s3 = std::make_shared<Sphere>(Vec3(1.5, 0.0, 0.5),   0.5,  Blue,       std::make_shared<Lambertian>(1.0));
-    auto diffuse = std::make_shared<Sphere>(Vec3(5.0, 5.0, 10.0),   1.0,  White,      std::make_shared<Emmisive>(1e2));
+    auto      p1 = std::make_shared<Plane>(Vec3(0.0, 0.0, -1.0),                       // Position
+                                           Vec3(0.0, 0.0,  1.0),                       // Normal
+                                           std::make_shared<Lambertian>(Neutral3_5));  // Material
 
-    objects.push_back(p1);
-    // objects.push_back(s1);
-    objects.push_back(s2);
-    // objects.push_back(s3);
+    auto      s1 = std::make_shared<Sphere>(Vec3(-3.0, 0.0, 0.0),                 // Position
+                                            1.0,                                  // Radius
+                                            std::make_shared<Mirror>(1.0, 0.0));  // Material
+
+    auto      s2 = std::make_shared<Sphere>(Vec3(0.0, -3.0, 0.0),  // Position
+                                            1.0,                   // Radius
+                                            N_SF11);               // Material
+
+    auto      s3 = std::make_shared<Sphere>(Vec3(3.0, 0.0, 0.0),                  // Position
+                                            1.0,                                  // Radius
+                                            std::make_shared<Lambertian>(Blue));  // Material
+
+    auto diffuse = std::make_shared<Sphere>(Vec3(100.0, 100.0, 10.0),                       // Position
+                                            5.0,                                        // Radius
+                                            std::make_shared<Emmisive>(White, 100.0));  // Material
+
+    auto cube = std::make_shared<OBJ>("obj_files/cube.obj",       // Filepath
+                                      std::make_shared<Lambertian>(White));  // Material
+    cube->TestOBJ();
+
+    //objects.push_back(p1);
+    //objects.push_back(s1);
+    //objects.push_back(s2);
+    //objects.push_back(s3);
     objects.push_back(diffuse);
 
-    // **************************************************** Render *****************************************************
-    Scene scene(cam, objects, 100, 8, 40);
+    objects.push_back(cube);
 
-    scene.RenderImage("test.ppm", 10);
+    // **************************************************** Render *****************************************************
+    Scene scene(cam, objects, 50, 8, 100);
+
+    scene.RenderImage("obj_test.ppm", 10);
 }

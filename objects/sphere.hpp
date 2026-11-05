@@ -13,13 +13,14 @@ public:
     // Sphere attributes
     Vec3 center_;    // Position of the center of the sphere
     double radius_;  // Radius of sphere
+    std::shared_ptr<Material> mat_;
 
     // Default constructor
-    Sphere() : Object(White, std::make_shared<Lambertian>(1.0)), center_(Vec3()), radius_(1.0) {}
+    Sphere() : mat_(std::make_shared<Lambertian>(White)), center_(Vec3()), radius_(1.0) {}
 
     // Parametrized constructor
-    Sphere(Vec3 c, double r, const SRD& srd, std::shared_ptr<Material> mat)
-            : Object(srd, std::move(mat)), center_(c), radius_(r) {}
+    Sphere(Vec3 c, double r, std::shared_ptr<Material> mat)
+            : center_(c), radius_(r), mat_(mat) {}
 
     // Check if the ray intersects the sphere
     bool Hit(const Ray3& ray, HitRecord& hit) override {
@@ -48,6 +49,7 @@ public:
         bool front_face = (ray.u_ * outward) < 0.0;
         Vec3 norm       = front_face ? outward : -outward;
 
+        // Update HitRecord
         hit.distance_   = t;
         hit.position_   = pos;
         hit.normal_     = norm;

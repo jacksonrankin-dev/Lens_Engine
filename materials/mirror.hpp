@@ -21,12 +21,12 @@ public:
         Vec3 direction_r = direction_i - 2 * (direction_i * normal) * normal + mu_ * Vec3::RandomUnitVector();
 
         // Calculates the new amplitude
-        double t = incident_ray.amplitude_*rho_;
+        double I = incident_ray.amplitude_*rho_;
 
         return Ray3(
             position,
             direction_r,
             incident_ray.lambda_,
-            t);
+            I);
     }
 };

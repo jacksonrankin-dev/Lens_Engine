@@ -35,7 +35,7 @@ public:
     double Dot(const Vec3& other ) const { return this->x_ * other.x_+ this->y_ * other.y_+ this->z_ * other.z_ ; }  // Dot product function
     double operator*(const Vec3& other) const { return this->Dot(other); }  // Dot product shorthand
 
-    Vec3 Cross(const Vec3& v )
+    Vec3 Cross(const Vec3& v ) const
     {
         return Vec3(this->y_ * v.z_ - this->z_ * v.y_,   // x-component
                     this->z_ * v.x_ - this->x_ * v.z_,   // y-component
@@ -51,6 +51,14 @@ public:
     // Distance betwen two vectors
     double Distance(const Vec3& v) { return (*this - v).Mag(); }    // Distance between two vectors
     double Distance2(const Vec3& v) { return (*this - v).Mag2(); }  // Distance squared
+
+    bool NearZero()
+    {
+        if (this->Mag() < 1e-12) {
+            return true;
+        }
+        return false;
+    }
 
     double AngleBetween(const Vec3& v) const {
         double cos_theta = (*this)*v / (*this).Mag() * v.Mag();

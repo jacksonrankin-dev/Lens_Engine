@@ -208,6 +208,7 @@ private:
         double t_min = 1e-6,
         double t_max = std::numeric_limits<double>::infinity())
     {
+        double radiance   = 0.0;
         double throughput = ray.amplitude_;
 
         for (int depth = 0; depth < ray_depth_; ++depth)
@@ -231,24 +232,19 @@ private:
                 }
             }
 
-            // The ray escaped or no object was within t_max.
             if (!closest_object) {
-                constexpr double skyIntensity = 2.0;
-                return throughput * skyIntensity * BlueSky.Sample(ray.lambda_);
+                return radiance + throughput * BlueSky.Sample(ray.lambda_);
             }
-            // Preserve the incoming wavelength for elastic surface reflection.
-            const double lambda = ray.lambda_;
 
-            // Interact with the surface.
+            // Emission is added, weighted by what the path has accumulated so far
+            radiance += throughput * closest_hit.mat_->Emitted(closest_hit, ray.lambda_);
+
             ray = closest_hit.mat_->Interaction(closest_hit, ray);
-
-            // Propagate the amplitude produced by the material interaction.
-            throughput = ray.amplitude_ * closest_object->srd_.Sample(lambda);
-
-            ray.amplitude_ = throughput;
+            throughput = ray.amplitude_;
+            if (throughput <= 0.0) break;
         }
 
-        return 0.0;
+        return radiance;
     }
 
     Color IntegrateSpectrum(const std::vector<double>& lambda_samples, const std::vector<double>& spectral_power)

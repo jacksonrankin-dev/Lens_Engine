@@ -5,15 +5,14 @@
 #include "hit_record.hpp"
 #include "material.hpp"
 #include "object.hpp"
-#include "srd.hpp"
 
 class Plane : public Object {
 public:
     Vec3 origin_, normal_;
+    std::shared_ptr<Material> mat_;
 
-    // Plane(Vec3 origin,Vec3 normal, std::shared_ptr<Material> mat) : origin_(origin), normal_(normal), mat_(mat) {}
-    Plane(Vec3 origin, Vec3 normal, const SRD& srd, std::shared_ptr<Material> mat)
-        : Object(srd, std::move(mat)), origin_(origin), normal_(normal) {}
+    Plane(Vec3 origin, Vec3 normal, std::shared_ptr<Material> mat)
+        : origin_(origin), normal_(normal.Normalize()), mat_(mat) {}
 
     // Checks if a ray has hit the Plane object
     bool Hit(const Ray3& ray, HitRecord& hit) override {
@@ -27,7 +26,7 @@ public:
         // If the denomonator is close to zero, return false
         if (std::abs(denominator) < epsilon)
         {
-            return 0;
+            return false;
         }
 
         // Calculate the distance
@@ -36,7 +35,7 @@ public:
         // If the distance is less than epsilon, return false
         if (t < epsilon)
         {
-            return 0;
+            return false;
         }
 
         // Calculate the hit posiion
@@ -53,6 +52,6 @@ public:
         hit.front_face_  = front_face;
         hit.mat_         = mat_;
 
-        return 1;
+        return true;
     }
 };

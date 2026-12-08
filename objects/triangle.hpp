@@ -1,4 +1,5 @@
 #include "object.hpp"
+#include <algorithm>
 
 struct Triangle : public Object
 {
@@ -79,5 +80,21 @@ struct Triangle : public Object
         hit.mat_        = mat_;
 
         return true;
+    }
+
+    // Returns the minimum vector for an AABB
+    Vec3 Min() {
+        double x_min = std::min({v0_.x_, v1_.x_, v2_.x_});
+        double y_min = std::min({v0_.y_, v1_.y_, v2_.y_});
+        double z_min = std::min({v0_.z_, v1_.z_, v2_.z_});
+        return Vec3(x_min, y_min, z_min);
+    }
+
+    // Returns the maximum vector for an AABB
+    Vec3 Max() {
+        double x_max = std::max({v0_.x_, v1_.x_, v2_.x_});
+        double y_max = std::max({v0_.y_, v1_.y_, v2_.y_});
+        double z_max = std::max({v0_.z_, v1_.z_, v2_.z_});
+        return Vec3(x_max, y_max, z_max);
     }
 };

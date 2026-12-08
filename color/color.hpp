@@ -91,7 +91,6 @@ public:
     }
 
     // Saves a PFM image (little-endian)
-    // Saves a PFM image (little-endian)
     static void SavePFM(const std::string& filename,
                         const std::vector<Color>& pixelVals,
                         int width,

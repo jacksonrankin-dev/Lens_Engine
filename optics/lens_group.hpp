@@ -12,9 +12,10 @@
 
 struct Surface {
     // Attributes of a conic section
-    double k_;       // Conic constant
-    double radius_;  // Size of the sphericl surface
-    double R_;       // Radius of curvature
+    double k_;         // Conic constant
+    double R_;         // Radius of curvature
+    double diameter_;  // Size of the lens
+    bool isPlanar_;    // Denotes if the surface is planar or not.
 
     // Aspheric coefficients (can be empty)
     std::vector<double> alpha_coeffs_;
@@ -50,6 +51,16 @@ struct Surface {
         }
         return sag_derivative;
     }
+
+    // Default constructor is planar
+    Surface() {
+        isPlanar_ = true;
+    }
+
+    // Parameterized constructor
+    Surface(double k, double R) : k_(k), R_(R) {
+        isPlanar_ = false;
+    }
 };
 
 class LensGroup : public Optic, public Object {
@@ -80,7 +91,7 @@ public:
         double u2 = RandomDouble();
 
         // Finds the size of the first surface
-        double radius = surfaces_[0].radius_;
+        double radius = surfaces_[0].diameter_ / 2.0;
 
         // Calculate the radial portion
         double R = radius * std::sqrt(u1);

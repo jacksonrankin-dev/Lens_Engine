@@ -202,6 +202,20 @@ public:
         std::cout << "\nImage saved to " << filepath << "\n";
     }
 
+    // Tells the user how many threads are available on the
+    void CountThreads() {
+        int threads = std::thread::hardware_concurrency();
+
+        std::cout << "You have " << threads << " available threads.";
+    }
+
+    // Returns the number of threads as an int
+    int GetNumThreads() {
+        unsigned int threads = std::thread::hardware_concurrency();
+
+        return threads;
+    }
+
 private:
     double TraceRay(
         Ray3 ray,
@@ -275,12 +289,12 @@ private:
 
     double LinearToSRGB(double c)
     {
-
         if (c <= 0.0031308)
             return 12.92 * c;
         return 1.055 * std::pow(c, 1.0 / 2.4) - 0.055;
     }
 
+    ///*
     std::vector<double> StratifiedSamples(int count)
     {
         std::vector<double> samples;
@@ -298,7 +312,30 @@ private:
 
         return samples;
     }
+    //*/
 
+     /*
+    std::vector<double> StratifiedSamples(int count)
+    {
+        std::vector<double> samples;  // Holds the values of each sample across the visible spectrum
+        samples.reserve(count);       // Reserves the data in the array to hold each sample
+
+        // Generate a random number between 380nm and 380nm + Delta lambda
+        double lambda = RandomDouble(
+            lambda_min_,                     // Lower bound
+            lambda_min_ + lambda_increment_  // Upper bound
+        );
+
+        // Populate the array
+        for (int i = 0; i < count; ++i)
+        {
+            samples.push_back(lambda);
+            lambda += lambda_increment_;
+        }
+
+        return samples;
+    }
+     */
     unsigned int AvailableThreads() {
         auto n = std::thread::hardware_concurrency();
         return n;
